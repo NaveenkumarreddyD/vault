@@ -1,0 +1,28 @@
+environment: roc4
+
+application:
+  name: vault-roc4
+
+argocd:
+  namespace: openshift-gitops
+  project: default
+
+git:
+  repoURL: https://CHANGE_ME_GITLAB/platform/platform-vault-gitops.git
+  revision: master
+
+vault:
+  helmRepo: https://helm.releases.hashicorp.com
+  chart: vault
+  chartVersion: "0.32.0"
+  releaseName: vault
+  valuesFile: envs/roc4/vault-values.yaml
+
+destination:
+  server: https://kubernetes.default.svc
+  namespace: vault
+
+sync:
+  prune: false
+  selfHeal: true
+  createNamespace: true

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.application.name }}
+  namespace: {{ .Values.argocd.namespace }}
+  labels:
+    app.kubernetes.io/part-of: platform-vault
+    environment: {{ .Values.environment }}
+spec:
+  project: {{ .Values.argocd.project }}
+  sources:
+    - repoURL: {{ .Values.vault.helmRepo | quote }}
+      chart: {{ .Values.vault.chart | quote }}
+      targetRevision: {{ .Values.vault.chartVersion | quote }}
+      helm:
+        releaseName: {{ .Values.vault.releaseName | quote }}
+        valueFiles:
+          - $values/{{ .Values.vault.valuesFile }}
+    - repoURL: {{ .Values.git.repoURL | quote }}
+      targetRevision: {{ .Values.git.revision | quote }}
+      ref: values
+  destination:
+    server: {{ .Values.destination.server | quote }}
+    namespace: {{ .Values.destination.namespace | quote }}
+  syncPolicy:
+    automated:
+      prune: {{ .Values.sync.prune }}
+      selfHeal: {{ .Values.sync.selfHeal }}
+    syncOptions:
+      - CreateNamespace={{ .Values.sync.createNamespace }}

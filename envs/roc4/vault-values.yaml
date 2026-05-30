@@ -1,0 +1,55 @@
+global:
+  openshift: true
+  enabled: true
+
+injector:
+  enabled: false
+
+server:
+  enabled: true
+  image:
+    repository: "hashicorp/vault"
+    tag: "1.21.2"
+  route:
+    enabled: true
+    host: vault-roc4.apps.roc4.lac1.biz
+    tls:
+      termination: edge
+  ha:
+    enabled: true
+    replicas: 3
+    raft:
+      enabled: true
+      setNodeId: true
+      config: |
+        ui = true
+        listener "tcp" {
+          address = "[::]:8200"
+          cluster_address = "[::]:8201"
+          tls_disable = 1
+        }
+        storage "raft" {
+          path = "/vault/data"
+        }
+        service_registration "kubernetes" {}
+  dataStorage:
+    enabled: true
+    size: 20Gi
+    storageClass: isilon
+    accessMode: ReadWriteOnce
+  auditStorage:
+    enabled: true
+    size: 10Gi
+    storageClass: isilon
+    accessMode: ReadWriteOnce
+  readinessProbe:
+    enabled: true
+    path: "/v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204"
+  livenessProbe:
+    enabled: true
+    path: "/v1/sys/health?standbyok=true"
+    initialDelaySeconds: 60
+
+ui:
+  enabled: true
+  serviceType: ClusterIP
